@@ -15,3 +15,7 @@ Julia is a [https://julialang.org/benchmarks/](highly-performant), [dynamically-
 ## _Why_ is GerryChainJulia?
 
 At a fundamental level, GerryChain exists because it is infeasible to compare an initial plan to the complete universe of possible districting plans for a particular region. (In many cases, there are more possible plans than atoms in the universe!) Through the GerryChain approach, we instead take a "random walk" in the universe of possible plans, generating some finite number of plans, to which we can then compare our initial plan. Speeding up the GerryChain computations with Julia means that we can generate a number of plans an order of magnitude greater than what we could achieve with the Python library in the same amount of time, with the intention that the subsequent analysis is more robust.
+
+## How do I get started?
+
+You'll want to start with [setting up your computing environment](https://github.com/mggg/GerryChainJulia/wiki/Setting-up-your-environment). Next, you should check out [our tutorial on running your first GerryChain](https://github.com/mggg/GerryChainJulia/wiki/Getting-started-with-a-chain)!
