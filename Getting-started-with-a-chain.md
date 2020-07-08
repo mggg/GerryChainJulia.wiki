@@ -30,6 +30,7 @@ scores = [
         ElectionTracker(election, partisan_metrics)
 ]
 
+# Run the chain
 println("Running 10-step ReCom chain...")
 score_vals = recom_chain(graph, partition, pop_constraint, num_steps, scores)
 ```
@@ -70,3 +71,15 @@ scores = [
         ElectionTracker(election, partisan_metrics)
 ]
 ```
+Every time our chain generates a new proposal, we might want to run some functions that measure important aspects of the new plan. What would election outcomes be under this plan? What are the total populations of White or Black individuals in each district? What is the mean-median score of this plan? These evaluative metrics are what we call "scores." Broadly, there are two types of scores: `DistrictScore`s and `PlanScore`s. `DistrictScore`s return some value for each district in the plan (for example, the difference between white and Black populations in each district). `PlanScore`s return one value for the entire plan (such as the number of cut edges). The `DistrictAggregate` score defined above is a special type of `DistrictScore` which simply sums all of the Democratic votes in the 2012 election for each district. 
+
+In this code block, note that we start by defining a set of partisan metrics, including the efficiency gap, seats won by a particular party, and the mean-median score, which then gets passed to the `ElectionTracker`. An `ElectionTracker` is a special type of score called a `CompositeScore`, which runs a set of score functions that are related. In this case, grouping partisan metrics into the `ElectionTracker` helps the chain run more efficiently; once a new plan is generated, it re-calculates the vote counts in each district, and then all of the partisan metric scores can be run on the updated vote counts (rather than vote counts being re-calculated for every partisan metric). If no partisan metrics are passed to the `ElectionTracker`, then it simply keeps track of vote counts and vote shares for each party in each district.
+
+## Running the chain
+```
+println("Running 10-step ReCom chain...")
+score_vals = recom_chain(graph, partition, pop_constraint, num_steps, scores)
+```
+Now that we've defined our graph, initial plan, population constraint, number of steps, and the score functions, we can run our chain! We pass these arguments to `recom_chain` to start a Markov chain that uses the `ReCom` proposal method (which you can read about [here](https://mggg.org/uploads/ReCom.pdf)). (If you want to use the Flip proposal method instead, you can swap out `recom_chain` for `flip_chain` pretty easily, although there are some minor tweaks you would have to make).
+
+The `recom_chain` method returns the value of the score functions at each step of the chain, which we store in a variable called `score_vals`. `score_vals` will be an array of length `num_steps + 1`, since it will contain the scores on the initial plan and the 10 generated plans. Each entry in the array is a dictionary, mapping the name of the score to the value of the score. 
