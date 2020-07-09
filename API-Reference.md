@@ -150,6 +150,8 @@ The "history" of all scores at each step of the chain will be stored in `score_v
 ]
 ```
 
+If you want the values of all scores after the first step of the chain, you can run `get_scores_at_step(score_vals, 1)`. (See documentation for (get_scores_at_step)[#get_scores_at_step]).
+
 ## A little more detail on score functions
 
 Why do we differentiate between the different types of scores? The answer boils down to efficiency. Recall that each plan in the chain (whether it is uses ReCom proposals or Flip proposals) only differs from the previous plan by 2 districts. This means we can save space / eliminate redundant computation by only re-calculating district-level scores on the districts that were changed. However, for plan-level scores, we always have to re-run the score function on the entire partition. 
