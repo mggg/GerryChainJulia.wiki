@@ -7,7 +7,12 @@
     * [Types of scores](#score_types)
     * [Get scores for a particular plan in the chain](#get_scores_at_step)
 * [Election](#election)
-
+    * [Election struct](#election-struct)
+    * [ElectionTracker](#ElectionTracker)
+    * [Partisan metrics](#partisan-metrics)
+        * [seats_won](#seats-won-by-party)
+        * [mean_median](#mean-median-score)
+        * [efficiency_gap](#efficiency-gap)
 # Markov Chains
 
 The following methods are used to "run" the chain; i.e., initiate the process of sequentially generating and evaluating districting plans. **We highly recommend using the ReCom plan proposal method.** You can think of the chain as a loop that progresses like this: (generate proposal for new plan that fits within constraints ➡ decide whether to accept the proposal ➡ update partition to reflect new districting plan ➡ record value of scores on the new plan) x `num_steps`.
