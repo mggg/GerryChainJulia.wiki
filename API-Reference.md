@@ -60,6 +60,9 @@ Runs a Markov Chain for `num_steps` steps using Flip proposals.
 
 
 # Acceptance Functions
+Acceptance functions are user-defined functions passed to `recom_chain`/`flip_chain` that are used to evaluate a proposal for the next state in a chain and generate a probability for "accepting" the new plan. If the plan is rejected, then the step in the Markov chain is considered to be a "self-loop." Note that acceptance functions are conceptually different from _constraints_, which are hard requirements on every plan. If a plan is generated that does not satisfy a constraint, then new plans are generated until the constraint is satisfied. Contrast this to acceptance functions: if a generated plan does not satisfy an acceptance function
+
+Practically, acceptance functions are expected to accept a `Partition` object and return a probability between 0 and 1. Why do we expe
 
 # Score
 
