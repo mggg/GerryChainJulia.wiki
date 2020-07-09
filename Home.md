@@ -18,4 +18,4 @@ At a fundamental level, GerryChain exists because it is infeasible to compare an
 
 ## How do I get started?
 
-You'll want to start with [setting up your computing environment](https://github.com/mggg/GerryChainJulia/wiki/Setting-up-your-environment). Next, you should check out [our tutorial on running your first GerryChain](https://github.com/mggg/GerryChainJulia/wiki/Getting-started-with-a-chain)!
+You'll want to start with [setting up your computing environment](https://github.com/mggg/GerryChainJulia/wiki/Setting-up-your-environment). Next, you should check out [our tutorial on running your first GerryChain](https://github.com/mggg/GerryChainJulia/wiki/Getting-started-with-a-chain)! You can learn more about the finer details of the API [here](https://github.com/mggg/GerryChainJulia/wiki/API-Reference).
