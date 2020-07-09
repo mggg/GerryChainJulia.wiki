@@ -1,8 +1,11 @@
 # Table of Contents
-* [ReCom chains](#recom_chain)
-* [Flip chains](#flip_chain)
+* [Markov chains](#markov_chains)
+    * [ReCom chains](#recom_chain)
+    * [Flip chains](#flip_chain)
 * [Acceptance Functions](#acceptance-functions)
 * [Score](#score)
+    * [Types of scores](#score_types)
+    * [Get scores for a particular plan in the chain](#get_scores_at_step)
 * [Election](#election)
 
 # Markov Chains
