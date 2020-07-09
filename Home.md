@@ -10,7 +10,7 @@ GerryChain is a package (originally written in Python) for building ensembles of
 
 ### What is Julia?
 
-Julia is a [https://julialang.org/benchmarks/](highly-performant), [dynamically-typed](https://docs.julialang.org/en/v1/manual/types/) programming language suitable for scientific and numerical computing. You can see a comparison of performance between Julia and Python performed by NASA [here](https://modelingguru.nasa.gov/docs/DOC-2783); long story short, Julia tends to be much, much faster than Python. At the same time, Julia has the benefit of "looking like Python"; users of the Python GerryChain package will find that GerryChainJulia will feel and look surprisingly familiar.
+Julia is a [highly-performant](https://julialang.org/benchmarks/), [dynamically-typed](https://docs.julialang.org/en/v1/manual/types/) programming language suitable for scientific and numerical computing. You can see a comparison of performance between Julia and Python performed by NASA [here](https://modelingguru.nasa.gov/docs/DOC-2783); long story short, Julia tends to be much, much faster than Python. At the same time, Julia has the benefit of "looking like Python"; users of the Python GerryChain package will find that GerryChainJulia will feel and look surprisingly familiar.
 
 ## _Why_ is GerryChainJulia?
 
