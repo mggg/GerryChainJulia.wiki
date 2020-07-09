@@ -1,13 +1,13 @@
 # Table of Contents
 * [ReCom chains](#recom_chain)
 * [Flip chains](#flip_chain)
-* [Score](#score)
 * [Acceptance Functions](#acceptance-functions)
+* [Score](#score)
 * [Election](#election)
 
 # Markov Chains
 
-The following methods are used to "run" the chain; i.e., initiate the process of sequentially generating and evaluating districting plans. **We highly recommend using the ReCom plan proposal method.**
+The following methods are used to "run" the chain; i.e., initiate the process of sequentially generating and evaluating districting plans. **We highly recommend using the ReCom plan proposal method.** You can think of the chain as a loop that progresses like this: (generate proposal for new plan that fits within constraints ➡ decide whether to accept the proposal ➡ update partition to reflect new districting plan ➡ record value of scores on the new plan) x `num_steps`.
 
 ## recom_chain
 
@@ -17,21 +17,21 @@ Runs a Markov Chain for `num_steps` steps using ReCom. In summary, the ReCom pro
 
 | Required Arguments                         | Description                                                                             |
 |--------------------------------------------|-----------------------------------------------------------------------------------------|
-| graph (BaseGraph)                          |                                                                                         |
-| partition (Partition)                      |                                                                                         |
-| pop_constraint (PopulationConstraint)      | Population constraint that contains the maximum/minimum district population count       |
-| num_steps (Int)                            | Number of steps to run the chain for                                                    |
-| scores (Array{S,1} where S<:AbstractScore) | Array of AbstractScores that will be evaluated on the newly generated plan at each step |
+| `graph` (BaseGraph)                          |                                                                                         |
+| `partition` (Partition)                      |                                                                                         |
+| `pop_constraint` (PopulationConstraint)      | Population constraint that contains the maximum/minimum district population count       |
+| `num_steps` (Int)                            | Number of steps to run the chain for                                                    |
+| `scores` (Array{S,1} where S<:AbstractScore) | Array of AbstractScores that will be evaluated on the newly generated plan at each step |
 
 | Optional Arguments                  | Default Value        | Description                                                                                                                          |
 |-------------------------------------|----------------------|--------------------------------------------------------------------------------------------------------------------------------------|
-| num_tries (Int)                     | 3                    | The number times to try getting a population-balanced cut (in accordance with pop_constraint) from a subgraph before giving up.      |
-| acceptance_fn (F where F<:Function) | always_accept        | A function generating a number in [0, 1] representing the probability of accepting the proposal. Should accept a Partition as input. |
-| rng (AbstractRNG)                   | Random.default_rng() | Random number generator. The user can pass in their own; otherwise, we use the default RNG from the Julia Random library.            |
+| `num_tries` (Int)                     | `3`                    | The number times to try getting a population-balanced cut (in accordance with pop_constraint) from a subgraph before giving up.      |
+| `acceptance_fn` (F where F<:Function) | `always_accept`        | A function generating a number in [0, 1] representing the probability of accepting the proposal. Should accept a Partition as input. |
+| `rng` (AbstractRNG)                   | `Random.default_rng()` | Random number generator. The user can pass in their own; otherwise, we use the default RNG from the Julia Random library.            |
 
 | Return type                | Description                                                                                                                                                                                                                         |
 |----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Array{Dict{String, Any},1} | An array of length `num_steps+1`. The entry at index `i` in the array is a `Dictionary` that maps the name of a score to the value of the score for the plan at step `i`, where the original partition is considered to be step 0.  |
+| Array{Dict{String, Any},1} | An array of length `num_steps+1`. Contains all the information necessary to reconstruct the values of each score at any step of the chain.  |
 
 ## flip_chain
 
@@ -43,20 +43,20 @@ Runs a Markov Chain for `num_steps` steps using Flip proposals.
 
 | Required Arguments                         | Description                                                                                                                                                                     |
 |--------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| graph (BaseGraph)                          |                                                                                                                                                                                 |
-| partition (Partition)                      |                                                                                                                                                                                 |
-| pop_constraint (PopulationConstraint)      | Population constraint that contains the maximum/minimum district population count                                                                                               |
-| cont_constraint (ContiguityConstraint)     | Contiguity constraint that requires that a flip proposal does not break district contiguity (i.e., all nodes in the same district must be part of the same connected component) |
-| num_steps (Int)                            | Number of steps to run the chain for                                                                                                                                            |
-| scores (Array{S,1} where S<:AbstractScore) | Array of AbstractScores that will be evaluated on the newly generated plan at each step                                                                                         |
+| `graph` (BaseGraph)                          |                                                                                                                                                                                 |
+| `partition` (Partition)                      |                                                                                                                                                                                 |
+| `pop_constraint` (PopulationConstraint)      | Population constraint that contains the maximum/minimum district population count                                                                                               |
+| `cont_constraint` (ContiguityConstraint)     | Contiguity constraint that requires that a flip proposal does not break district contiguity (i.e., all nodes in the same district must be part of the same connected component) |
+| `num_steps` (Int)                            | Number of steps to run the chain for                                                                                                                                            |
+| `scores` (Array{S,1} where S<:AbstractScore) | Array of AbstractScores that will be evaluated on the newly generated plan at each step                                                                                         |
 
 | Optional Arguments                  | Default Value        | Description                                                                                                                          |
 |-------------------------------------|----------------------|--------------------------------------------------------------------------------------------------------------------------------------|
-| acceptance_fn (F where F<:Function) | always_accept        | A function generating a number in [0, 1] representing the probability of accepting the proposal. Should accept a Partition as input. |
+| acceptance_fn (F where F<:Function) | `always_accept`        | A function generating a number in [0, 1] representing the probability of accepting the proposal. Should accept a Partition as input. |
 
 | Return type                | Description                                                                                                                                                                                                                         |
 |----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Array{Dict{String, Any},1} | An array of length `num_steps+1`. The entry at index `i` in the array is a `Dictionary` that maps the name of a score to the value of the score for the plan at step `i`, where the original partition is considered to be step 0.  |
+| Array{Dict{String, Any},1} | An array of length `num_steps+1`. Contains all the information necessary to reconstruct the values of each score at any step of the chain.  |
 
 
 # Acceptance Functions
@@ -77,5 +77,81 @@ end
 Read more about how to pass in your acceptance function to a chain by referring to the API for [ReCom chains](#recom_chain) and [Flip chains](#flip_chain).
 
 # Score
+
+Generally, the point of running the chain is comparing the properties of some existing plan to the properties of the ensemble of plans generated by the chain. Thus, we need a way to record information about the plans generated during the progression of the chain. This is the point of `Score`s: each score has a scoring function that is evaluated on the current districting plan at each step of the chain. The resulting values are saved in a dictionary, which is itself added to a growing array at each step of the chain. The array of score dictionaries returned by `recom_chain()` and `flip_chain()` is like a "history" of the scores at each step of the chain. (See (get_scores_at_step)[#get_scores_at_step] for information about how to retrieve the values of any subset of scores at a particular step in the chain.)
+
+## Score types
+All Scores have the type `AbstractScore`. There are four categories of scores (note that `DistrictAggregate` is really a sub-category of `DistrictScore`):
+
+| Score Type          | Fields                                                     | Description                                                                                                                                                                                                                                            |
+|---------------------|------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `DistrictAggregate` | `name` (String), `key` (String)                                | A DistrictAggregate score is a simple sum of a particular property over all nodes in a given district.                                                                                                                                                  |
+| `DistrictScore`     | `name` (String), `score_fn` (Function)                         | A CustomDistrictScore takes a user-supplied function that returns some quantity of interest given the nodes in a given district. The signature of `score_fn` should be as follows: `score_fn(graph::BaseGraph, district_nodes::BitSet, district::int)` |
+| `PlanScore`         | `name` (String),  `score_fn` (Function)                         | A PlanScore takes a user-supplied function that returns some quantity of interest given a Graph and corresponding Partition object. The signature of `score_fn` should be as follows: `score_fn(graph::BaseGraph, partition::Partition)`               |
+| `CompositeScore`    | `name` (String),  `scores` (Array{S, 1} where S<:AbstractScore) | A CompositeScore is just a group of scores that are run in sequence. CompositeScores are especially useful when the score functions depend upon/modify some shared state.                                                                              |
+
+### get_scores_at_step
+
+> get_scores_at_step(all_scores::Array{Dict{String, Any}, 1}, step::Int; scores::Array{S,1}=AbstractScore[]) where {S <: AbstractScore}
+
+`recom_chain` or `flip_chain` returns an array of `Dict{String, Any}`. If you want to know what the values of any/all scores were at a particular step in the chain, use `get_scores_at_step`. This will return a `Dict{String, Any}` from the name of the score to its value at step `step`. If no scores are passed in, all scores are returned by default. Here, `step=0` represents the score of the original (initial) partition, so step=`t` will return the scores of the plan that was produced after taking `t` steps of the Markov chain.
+
+| Required Arguments                         | Description                                                                                                          |
+|--------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
+| `all_scores` (Array{Dict[string, Any}, 1}) | The array of dictionaries of scores at each step of the Markov Chain (return value of `recom_chain` or `flip_chain`  |
+| `step` (Int)                               | The step of the chain at which scores are desired. `step=0` corresponds to the scores of the initial plan.           |
+
+| Required Arguments | Default Value     | Description                                                                     |
+|--------------------|-------------------|---------------------------------------------------------------------------------|
+| `scores`           | `AbstractScore[]` | An optional array of AbstractScores for which the user is requesting the values |
+
+
+| Return type                | Description                                                                                                                                                                                                                         |
+|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Dict{String, Any} | Contains the values of the scores requested by the user for the plan generated at the specified step.  |
+
+## Usage
+
+Using scores consists of declaring an array of scores, which then get passed into a call to `recom_chain` or `flip_chain`. Let's say you want to keep track of the following metrics for every plan in the chain:
+* votes cast for the Democratic candidate in the 2012 Presidential election in each district, where the column in the shapefile that corresponds to this measure for each precinct is "PRES12D"
+* the total white population in each district, where the column in the shapefile that corresponds to this measure for each precinct is called "WHITE_POP"
+* the difference between white and Black total population in each district with a custom function called `race_gap`
+* the number of cut edges in the plan as a whole with a custom function called `count_cut_edges`
+
+The process of keeping track of these scores is as follows:
+```
+scores = [
+    DistrictAggregate("presd", "PRES12D"), 
+    DistrictAggregate("WHITE_POP"), # by default, if only one argument is passed in, the key and name are the same
+    DistrictScore("racial_gap", race_gap), 
+    PlanScore("num_cut_edges", count_cut_edges)
+]
+...
+score_values = recom_chain(graph, partition, population_constraint, num_steps, scores)
+```
+The "history" of all scores at each step of the chain will be stored in `score_values`. **Nota Bene**: Only the first entry in the `score_vals` array is guaranteed to contain the value of every score - the entries after that contain the values of the score functions only for districts in the plan that were changed (for space-saving purposes). Let's say you run the above code in a world where your area of interest has 5 districts. If you were to examine the `score_values` array, it would look something look something like this (n.b., these are made-up values):
+
+```
+[
+    Dict{String, Any}(                                   # score dictionary for the initial plan
+        "presd" => [2910, 2401, 1923, 2039, 3098],       # one value for each district
+        "WHITE_POP" => [5913, 6928, 4821, 4932, 5901],   # one value for each district
+        "racial_gap" => [123, 102, 1939, 392, 920],      # one value for each district
+        "num_cut_edges" => 48                            # one value for the entire plan
+    ),
+    Dict{String, Any}(                                   # score dictionary for the changed plan
+        "dists" => [1, 2]                                # indicates that Districts 1 and 2 were modified
+        "presd" => [2842, 2469],                         # one value for each changed district
+        "WHITE_POP" => [6523, 6318],                     # one value for each changed district
+        "racial_gap" => [118, 136],                      # one value for each changed district
+        "num_cut_edges" => 42                            # one value for the entire plan
+    ),
+    ...
+]
+```
+
+## A little more detail on score functions
+
+Why do we differentiate between the different types of scores? The answer boils down to efficiency. Recall that each plan in the chain (whether it is uses ReCom proposals or Flip proposals) only differs from the previous plan by 2 districts. This means we can save space / eliminate redundant computation by only re-calculating district-level scores on the districts that were changed. However, for plan-level scores, we always have to re-run the score function on the entire partition. 
 
 # Election
