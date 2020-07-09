@@ -104,7 +104,7 @@ All Scores have the type `AbstractScore`. There are four categories of scores (n
 | `all_scores` (Array{Dict[string, Any}, 1}) | The array of dictionaries of scores at each step of the Markov Chain (return value of `recom_chain` or `flip_chain`  |
 | `step` (Int)                               | The step of the chain at which scores are desired. `step=0` corresponds to the scores of the initial plan.           |
 
-| Required Arguments | Default Value     | Description                                                                     |
+| Optional Arguments | Default Value     | Description                                                                     |
 |--------------------|-------------------|---------------------------------------------------------------------------------|
 | `scores`           | `AbstractScore[]` | An optional array of AbstractScores for which the user is requesting the values |
 
@@ -160,3 +160,97 @@ If you want the values of all scores after the first step of the chain, you can 
 Why do we differentiate between the different types of scores? The answer boils down to efficiency. Recall that each plan in the chain (whether it is uses ReCom proposals or Flip proposals) only differs from the previous plan by 2 districts. This means we can save space / eliminate redundant computation by only re-calculating district-level scores on the districts that were changed. However, for plan-level scores, we always have to re-run the score function on the entire partition. 
 
 # Election
+
+Unsurprisingly, a key use of `GerryChain` is to analyze the electoral outcomes under different districting plans. If you wanted to, you could write a bunch of `AbstractScore`s to measure election outcomes - or you could use the API we've already made for you!
+
+## Election struct
+| Field                             | Description                                            |
+|-----------------------------------|--------------------------------------------------------|
+| `name` (String)                   |                                                        |
+| `parties` (Array{String, 1})      | array of names of different parties                    |
+| `vote_counts` (Array{Int64, 2})   | matrix of vote counts (row = district, column = party) |
+| `vote_shares` (Array{Float64, 2}) | matrix of vote shares (row = district, column = party) |
+
+## ElectionTracker
+
+> function ElectionTracker(election::Election, partisan_metrics::Array{S, 1}=AbstractScore[])::CompositeScore where {S <: AbstractScore}
+
+The ElectionTracker method returns a CompositeScore that first updates the vote count / share for changed districts and then proceeds to calculate other partisan metrics, as desired by the user. Re-calculating vote counts only for changed districts means that the CompositeScore does not perform redundant computations for all of the partisan metrics.
+
+| Required Arguments    | Description     |
+|-----------------------|-----------------|
+| `election` (Election) | Election object |
+
+| Optional Arguments                                        | Default Value     | Description                                                                          |
+|-----------------------------------------------------------|-------------------|--------------------------------------------------------------------------------------|
+| `partisan_metrics` (Array{S, 1} where {S<:AbstractScore}) | `AbstractScore[]` | Array of partisan metrics to keep track of (e.g., efficiency gap, mean-median score) |
+
+| Return type                | Description                                                                                                                                                                                                                         |
+|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| CompositeScore | A CompositeScore whose name is the same as the election object passed in and whose scoring function will update the vote counts/shares of the `Election` object and return these values, along with the values of any partisan metrics passed in. This score can then be passed into `recom_chain` or `flip_chain` as part of the `scores` array. |
+
+## Partisan metrics
+
+### Seats won by party
+> seats_won(name::String, election::Election, party::String)::PlanScore
+
+Returns a PlanScore with a custom scoring function specific to `election` that returns the number of seats won by a particular party across all districts in a given plan. In a tied election, neither party is considered a winner.
+
+| Required Arguments    | Description                                                                                   |
+|-----------------------|-----------------------------------------------------------------------------------------------|
+| `name` (String)       | name of the score                                                                             |
+| `election` (Election) | election that that this partisan metric will apply to                                         |
+| `party` (String)      | the name of the party in the `election.parties` array that this partisan metric will apply to |
+
+
+| Return type                | Description                                                                                                                                                                                                                         |
+|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| PlanScore | A PlanScore whose scoring function counts the number of seats won by the specified `party` under a particular plan. |
+
+### Mean-median score
+> mean_median(name::String, election::Election, party::String)::PlanScore
+
+Returns a PlanScore with a custom scoring function specific to `election` that calculates the [mean-median score](https://planscore.org/metrics/meanmedian/) of a particular plan for a particular party.
+
+| Required Arguments    | Description                                                                                   |
+|-----------------------|-----------------------------------------------------------------------------------------------|
+| `name` (String)       | name of the score                                                                             |
+| `election` (Election) | election that that this partisan metric will apply to                                         |
+| `party` (String)      | the name of the party in the `election.parties` array that this partisan metric will apply to |
+
+| Return type                | Description                                                                                                                                                                                                                         |
+|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| PlanScore | A PlanScore whose scoring function calculates the mean-median score for the specified `party` under a particular plan. |
+
+### Efficiency gap
+> efficiency_gap(name::String, election::Election, party::String)::PlanScore
+
+Returns a PlanScore with a custom scoring function specific to `election` that calculates the [efficiency gap](https://planscore.org/metrics/efficiencygap/) of a particular plan for a particular party. In the case of a tie, half of each party's votes are considered wasted.
+
+| Required Arguments    | Description                                                                                   |
+|-----------------------|-----------------------------------------------------------------------------------------------|
+| `name` (String)       | name of the score                                                                             |
+| `election` (Election) | election that that this partisan metric will apply to                                         |
+| `party` (String)      | the name of the party in the `election.parties` array that this partisan metric will apply to |
+
+| Return type                | Description                                                                                                                                                                                                                         |
+|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| PlanScore | A PlanScore whose scoring function calculates the efficiency gap for the specified `party` under a particular plan. |
+
+## Usage
+
+```
+election = Election("SEN10", ["SEN10D", "SEN10R"], graph.num_dists)
+election_metrics = [   # optional
+    efficiency_gap("efficiency_gap", election, "SEN10D"),
+    seats_won("seats_won", election, "SEN10D"),
+]
+...
+scores = [
+    ...
+    ElectionTracker(election, partisan_metrics=election_metrics)
+    ...
+]
+...
+score_values = recom_chain(graph, partition, population_constraint, num_steps, scores)
+```
