@@ -19,20 +19,26 @@ num_steps = 10
 
 # Initialize Election of interest
 election = Election("SEN10", ["SEN10D", "SEN10R"], graph.num_dists)
-# Define scores
-partisan_metrics = [
+# Define election-related metrics and scores
+election_metrics = [
+    vote_count("count_d", election, "SEN10D"),
     efficiency_gap("efficiency_gap", election, "SEN10D"),
     seats_won("seats_won", election, "SEN10D"),
     mean_median("mean_median", election, "SEN10D")
 ]
 scores = [
         DistrictAggregate("presd", "PRES12D"),
-        ElectionTracker(election, partisan_metrics)
+        ElectionTracker(election, election_metrics)
 ]
 
 # Run the chain
 println("Running 10-step ReCom chain...")
-score_vals = recom_chain(graph, partition, pop_constraint, num_steps, scores)
+chain_data = recom_chain(graph, partition, pop_constraint, num_steps, scores)
+
+# Get values of all scores at the 10th state of the chain 
+score_dict = get_scores_at_step(chain_data, 10)
+# Get all vote counts for each state of the chain
+vote_counts_arr = get_score_values(chain_data, "count_d")
 ```
 # Section-by-section overview
 
@@ -61,7 +67,8 @@ Oftentimes, a key part of an analysis that uses GerryChain is measuring the elec
 
 ## Define scores
 ```
-partisan_metrics = [
+election_metrics = [
+    vote_count("count_d", election, "SEN10D"),
     efficiency_gap("efficiency_gap", election, "SEN10D"),
     seats_won("seats_won", election, "SEN10D"),
     mean_median("mean_median", election, "SEN10D")
@@ -78,8 +85,18 @@ In this code block, note that we start by defining a set of partisan metrics, in
 ## Running the chain
 ```
 println("Running 10-step ReCom chain...")
-score_vals = recom_chain(graph, partition, pop_constraint, num_steps, scores)
+chain_data = recom_chain(graph, partition, pop_constraint, num_steps, scores)
 ```
 Now that we've defined our graph, initial plan, population constraint, number of steps, and the score functions, we can run our chain! We pass these arguments to `recom_chain` to start a Markov chain that uses the `ReCom` proposal method (which you can read about [here](https://mggg.org/uploads/ReCom.pdf)). (If you want to use the Flip proposal method instead, you can swap out `recom_chain` for `flip_chain` pretty easily, although there are some minor tweaks you would have to make).
 
-The `recom_chain` method returns the value of the score functions at each step of the chain, which we store in a variable called `score_vals`. `score_vals` will be an array of length `num_steps + 1`, since it will contain the scores on the initial plan and the 10 generated plans. Each entry in the array is a dictionary, mapping the name of the score to the value of the score. 
+The `recom_chain` method returns a `ChainScoreData` object which we can then query to get the value of any score(s) at a specific step of the chain (using `get_scores_at_step`) or all values of a particular score throughout the entire chain (using `get_score_values`). 
+
+## Retrieving values of scores
+```
+# Get values of all scores at the 10th state of the chain 
+score_dict = get_scores_at_step(chain_data, 10)
+# Get all vote counts for each state of the chain
+vote_counts_arr = get_score_values(chain_data, "count_d")
+```
+
+The `chain_data` object returned by `recom_chain` can be queried to get the values of scores, as shown above.
