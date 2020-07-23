@@ -9,7 +9,9 @@
 * [Election](#election)
     * [Election struct](#election-struct)
     * [ElectionTracker](#ElectionTracker)
-    * [Partisan metrics](#partisan-metrics)
+    * [Election-related metrics](#election-related-metrics)
+        * [vote_count](#vote-count-by-party)
+        * [vote_share](#vote-share-by-party)
         * [seats_won](#seats-won-by-party)
         * [mean_median](#mean-median-score)
         * [efficiency_gap](#efficiency-gap)
@@ -148,13 +150,46 @@ The ElectionTracker method returns a CompositeScore that first updates the vote 
 
 | Optional Arguments                                        | Default Value     | Description                                                                          |
 |-----------------------------------------------------------|-------------------|--------------------------------------------------------------------------------------|
-| `partisan_metrics` (Array{S, 1} where {S<:AbstractScore}) | `AbstractScore[]` | Array of partisan metrics to keep track of (e.g., efficiency gap, mean-median score) |
+| `scores` (Array{S, 1} where {S<:AbstractScore}) | `AbstractScore[]` | Array of election-related scores to keep track of (e.g., efficiency gap, mean-median score) |
 
 | Return type                | Description                                                                                                                                                                                                                         |
 |----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | CompositeScore | A CompositeScore whose name is the same as the election object passed in and whose scoring function will update the vote counts/shares of the `Election` object and return these values, along with the values of any partisan metrics passed in. This score can then be passed into `recom_chain` or `flip_chain` as part of the `scores` array. |
 
-## Partisan metrics
+## Election-related metrics
+
+### Vote count by party
+> vote_count(name::String, election::Election, party::String)::DistrictScore
+
+Returns a DistrictScore with a custom scoring function specific to `election` that returns number percentage of votes won by a party in a particular district.
+
+| Required Arguments    | Description                                                                                   |
+|-----------------------|-----------------------------------------------------------------------------------------------|
+| `name` (String)       | name of the score                                                                             |
+| `election` (Election) | election that that this partisan metric will apply to                                         |
+| `party` (String)      | the name of the party in the `election.parties` array that this election metric will apply to |
+
+
+| Return type                | Description                                                                                                                                                                                                                         |
+|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| DistrictScore | A DistrictScore whose scoring function counts the number of votes won by the specified `party` under a particular plan. |
+
+### Vote share by party
+> vote_share(name::String, election::Election, party::String)::DistrictScore
+
+Returns a DistrictScore with a custom scoring function specific to `election` that returns the percentage of votes won by a party in a particular district.
+
+| Required Arguments    | Description                                                                                   |
+|-----------------------|-----------------------------------------------------------------------------------------------|
+| `name` (String)       | name of the score                                                                             |
+| `election` (Election) | election that that this partisan metric will apply to                                         |
+| `party` (String)      | the name of the party in the `election.parties` array that this election metric will apply to |
+
+
+| Return type                | Description                                                                                                                                                                                                                         |
+|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| DistrictScore | A DistrictScore whose scoring function counts the percentage of votes won by the specified `party` under a particular plan. |
+
 
 ### Seats won by party
 > seats_won(name::String, election::Election, party::String)::PlanScore
@@ -165,7 +200,7 @@ Returns a PlanScore with a custom scoring function specific to `election` that r
 |-----------------------|-----------------------------------------------------------------------------------------------|
 | `name` (String)       | name of the score                                                                             |
 | `election` (Election) | election that that this partisan metric will apply to                                         |
-| `party` (String)      | the name of the party in the `election.parties` array that this partisan metric will apply to |
+| `party` (String)      | the name of the party in the `election.parties` array that this election metric will apply to |
 
 
 | Return type                | Description                                                                                                                                                                                                                         |
@@ -181,7 +216,7 @@ Returns a PlanScore with a custom scoring function specific to `election` that c
 |-----------------------|-----------------------------------------------------------------------------------------------|
 | `name` (String)       | name of the score                                                                             |
 | `election` (Election) | election that that this partisan metric will apply to                                         |
-| `party` (String)      | the name of the party in the `election.parties` array that this partisan metric will apply to |
+| `party` (String)      | the name of the party in the `election.parties` array that this election metric will apply to |
 
 | Return type                | Description                                                                                                                                                                                                                         |
 |----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -196,7 +231,7 @@ Returns a PlanScore with a custom scoring function specific to `election` that c
 |-----------------------|-----------------------------------------------------------------------------------------------|
 | `name` (String)       | name of the score                                                                             |
 | `election` (Election) | election that that this partisan metric will apply to                                         |
-| `party` (String)      | the name of the party in the `election.parties` array that this partisan metric will apply to |
+| `party` (String)      | the name of the party in the `election.parties` array that this election metric will apply to |
 
 | Return type                | Description                                                                                                                                                                                                                         |
 |----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
