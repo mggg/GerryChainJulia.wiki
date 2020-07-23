@@ -242,17 +242,19 @@ Returns a PlanScore with a custom scoring function specific to `election` that c
 ```
 election = Election("SEN10", ["SEN10D", "SEN10R"], graph.num_dists)
 election_metrics = [   # optional
+    vote_count("count_d", election, "SEN10D"),
+    vote_share("share_d", election, "SEN10D"),
     efficiency_gap("efficiency_gap", election, "SEN10D"),
     seats_won("seats_won", election, "SEN10D"),
 ]
 ...
 scores = [
     ...
-    ElectionTracker(election, partisan_metrics=election_metrics)
+    ElectionTracker(election, election_metrics)
     ...
 ]
 ...
-score_values = recom_chain(graph, partition, population_constraint, num_steps, scores)
+chain_data = recom_chain(graph, partition, population_constraint, num_steps, scores)
 ```
 
 # ChainScoreData
