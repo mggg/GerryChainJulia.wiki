@@ -13,6 +13,7 @@
         * [seats_won](#seats-won-by-party)
         * [mean_median](#mean-median-score)
         * [efficiency_gap](#efficiency-gap)
+* [ChainScoreData](#chainscoredata)
 # Markov Chains
 
 The following methods are used to "run" the chain; i.e., initiate the process of sequentially generating and evaluating districting plans. **We highly recommend using the ReCom plan proposal method.** You can think of the chain as a loop that progresses like this: (generate proposal for new plan that fits within constraints ➡ decide whether to accept the proposal ➡ update partition to reflect new districting plan ➡ record value of scores on the new plan) x `num_steps`.
@@ -102,30 +103,6 @@ All Scores have the type `AbstractScore`. There are four categories of scores (n
 
 Why do we differentiate between the different types of scores? The answer boils down to efficiency. Recall that each plan in the chain (whether it is uses ReCom proposals or Flip proposals) only differs from the previous plan by 2 districts. This means we can save space / eliminate redundant computation by only re-calculating district-level scores on the districts that were changed. However, for plan-level scores, we always have to re-run the score function on the entire partition. 
 
-# ChainScoreData
-
-The purpose of the `ChainScoreData` object is reflected in its name: its purpose is to store data about the values of scores throughout the entire history of the Markov chain. You can think of it as containing an `Array` of `Dict` objects, where each element in the array is a `Dict` that corresponds to one state of the chain. In turn, each `Dict` contains keys for every `AbstractScore` passed to the chain by the user, and the values of the `Dict` are the values of the scoring functions, evaluated on a particular plan in the chain.
-
-### get_scores_at_step
-
-> get_scores_at_step(chain_data::ChainScoreData, step::Int; score_names::Array{String,1}=String[]) where {S <: AbstractScore}
-
-`recom_chain` or `flip_chain` returns an array of `Dict{String, Any}`. If you want to know what the values of any/all scores were at a particular step in the chain, use `get_scores_at_step`. This will return a `Dict{String, Any}` from the name of the score to its value at step `step`. If no scores are passed in, all scores are returned by default. Here, `step=0` represents the score of the original (initial) partition, so step=`t` will return the scores of the plan that was produced after taking `t` steps of the Markov chain.
-
-| Required Arguments                         | Description                                                                                                          |
-|--------------------------------------------|----------------------------------------------------------------------------------------------------------------------| 
-| `chain_data` (ChainScoreData) | ChainScoreData object containing scores of partitions at each step of the Markov Chain (return value of `recom_chain` or `flip_chain`  |
-| `step` (Int)                               | The step of the chain at which scores are desired. `step=0` corresponds to the scores of the initial plan.           |
-
-| Optional Arguments | Default Value     | Description                                                                     |
-|--------------------|-------------------|---------------------------------------------------------------------------------|
-| `score_names`           | `String[]` | An optional array of Strings representing the AbstractScores for which the user is requesting the values |
-
-
-| Return type                | Description                                                                                                                                                                                                                         |
-|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Dict{String, Any} | Contains the values of the scores requested by the user for the plan generated at the specified step.  |
-
 ## Usage
 
 Using scores consists of declaring an array of scores, which then get passed into a call to `recom_chain` or `flip_chain`. Let's say you want to keep track of the following metrics for every plan in the chain:
@@ -145,7 +122,7 @@ scores = [
 ...
 chain_data = recom_chain(graph, partition, population_constraint, num_steps, scores)
 ```
-The "history" of all scores at each step of the chain will be stored in `chain_data`. If you want the values of all scores after the first step of the chain, you can run `get_scores_at_step(chain_data, 1)`. (See documentation for [get_scores_at_step](#get_scores_at_step)).
+The "history" of all scores at each step of the chain will be stored in `chain_data`. If you want the values of all scores after the first step of the chain (i.e., at the second state of the chain), you can run `get_scores_at_step(chain_data, 1)`. (See documentation for [get_scores_at_step](#get_scores_at_step)).
 
 # Election
 
@@ -242,3 +219,40 @@ scores = [
 ...
 score_values = recom_chain(graph, partition, population_constraint, num_steps, scores)
 ```
+
+# ChainScoreData
+
+The purpose of the `ChainScoreData` object is reflected in its name: its purpose is to store data about the values of scores throughout the entire history of the Markov chain. You can think of it as containing an `Array` of `Dict` objects, where each element in the array is a `Dict` that corresponds to one state of the chain. In turn, each `Dict` contains keys for every `AbstractScore` passed to the chain by the user, and the values of the `Dict` are the values of the scoring functions, evaluated on a particular plan in the chain.
+
+## get_scores_at_step
+
+> get_scores_at_step(chain_data::ChainScoreData, step::Int; score_names::Array{String,1}=String[]) where {S <: AbstractScore}
+
+`recom_chain` or `flip_chain` returns an array of `Dict{String, Any}`. If you want to know what the values of any/all scores were at a particular step in the chain, use `get_scores_at_step`. This will return a `Dict{String, Any}` from the name of the score to its value at step `step`. If no scores are passed in, all scores are returned by default. Here, `step=0` represents the score of the original (initial) partition, so step=`t` will return the scores of the plan that was produced after taking `t` steps of the Markov chain.
+
+| Required Arguments                         | Description                                                                                                          |
+|--------------------------------------------|----------------------------------------------------------------------------------------------------------------------| 
+| `chain_data` (ChainScoreData) | ChainScoreData object containing scores of partitions at each step of the Markov Chain (return value of `recom_chain` or `flip_chain`  |
+| `step` (Int)                               | The step of the chain at which scores are desired. `step=0` corresponds to the scores of the initial plan.           |
+
+| Optional Arguments | Default Value     | Description                                                                     |
+|--------------------|-------------------|---------------------------------------------------------------------------------|
+| `score_names`           | `String[]` | An optional array of Strings representing the AbstractScores for which the user is requesting the values |
+
+
+| Return type                | Description                                                                                                                                                                                                                         |
+|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Dict{String, Any} | Contains the values of the scores requested by the user for the plan generated at the specified step.  |
+
+## get_score_values
+
+> get_score_values(chain_data::ChainScoreData, score_name::String)
+
+| Required Arguments            | Description                                                                            |
+|-------------------------------|----------------------------------------------------------------------------------------|
+| `chain_data` (ChainScoreData) | ChainScoreData object containing scores of partitions at each step of the Markov Chain |
+| `score_name` (String)         | Name of the score of interest                                                          |
+
+| Return type                  | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+|------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Array or Dict{String, Array} | If the score requested was a `DistrictScore`, `DistrictAggregate`, or `PlanScore`, then an array is returned, where the element at index `i` of the array indicates the value of the score at state `i` of the chain. If a `CompositeScore` was requested, then a `Dict{String, Array}` is returned, where each `key` in the dictionary corresponds to a score in the `CompositeScore` and each entry is the array of values corresponding to that particular score. |
