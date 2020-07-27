@@ -2,7 +2,7 @@
 
 1. **Install Julia**. You can find a link to the appropriate installer at [https://julialang.org/downloads/](https://julialang.org/downloads/).
 2. **Check to make sure you can run Julia from the command line**. Open up a Terminal/Command Prompt and type `julia` and press Enter. If this results in an error instead of the Julia interpreter, there may be a `PATH` issue. You can find official instructions on how to add Julia to your `PATH` at [this page](https://julialang.org/downloads/platform/).
-3. **Install a code editor**. For development in Julia, we recommend Juno, which requires the installation of Atom. You can find instructions on the steps to install Juno [here](http://docs.junolab.org/latest/man/installation/). Make 
+3. **Install a code editor**. For development in Julia, we recommend Juno, which requires the installation of Atom. You can find instructions on the steps to install Juno [here](http://docs.junolab.org/latest/man/installation/). 
 5. **Check that you can run the Julia REPL in Atom**. Open Atom and then click `Juno > Open REPL`.  If you see an error, you may need to navigate to `Juno > Settings` and change the Julia Path to the appropriate location. This should allow you start the Julia interpreter from the REPL.
 
 ## Setting up the GerryChain environment
