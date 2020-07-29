@@ -17,6 +17,8 @@
         * [efficiency_gap](#efficiency-gap)
 * [ChainScoreData](#chainscoredata)
 * [Data visualization](#data-visualization)
+    * [Boxplot](#score_boxplot)
+    * [Histogram](#score_histogram)
 # Markov Chains
 
 The following methods are used to "run" the chain; i.e., initiate the process of sequentially generating and evaluating districting plans. **We highly recommend using the ReCom plan proposal method.** You can think of the chain as a loop that progresses like this: (generate proposal for new plan that fits within constraints ➡ decide whether to accept the proposal ➡ update partition to reflect new districting plan ➡ record value of scores on the new plan) x `num_steps`.
@@ -299,7 +301,7 @@ If you want to query the `ChainScoreData` for all values of a particular score t
 
 # Data visualization
 
-After running a chain, it's common to want to create some data visualizations that summarize various statistics of interest across plans in the chain (e.g., a compactness score, party vote share by district, etc.). As part of the GerryChainJulia library, we use [PyPlot.jl](https://github.com/JuliaPy/PyPlot.jl) to create some functions that will generate some common types of graph.
+After running a chain, it's common to want to create some data visualizations that summarize various statistics of interest across plans in the chain (e.g., a compactness score, party vote share by district, etc.). As part of the GerryChainJulia library, we use [PyPlot.jl](https://github.com/JuliaPy/PyPlot.jl) to create some functions that will generate some common types of graphs.
 
 ## score_boxplot
 
@@ -307,7 +309,7 @@ Boxplots can be helpful for visualizing the "typical" range of values for a stat
 
 > score_boxplot(chain_data::ChainScoreData, score_name::String; kwargs...)
 
-| Return type                   | Description                                                                            |
+| Required Arguments            | Description                                                                            |
 |-------------------------------|----------------------------------------------------------------------------------------|
 | `chain_data` (ChainScoreData) | ChainScoreData object containing scores of partitions at each step of the Markov Chain |
 | `score_name` (String)         | Name of the score of interest                                                          |
@@ -328,9 +330,46 @@ chain_data = recom_chain(...)
 plan1_dshare = [...] 
 plan2_dshare = [...] 
 score_boxplot(chain_data, "dem_vote_share", comparison_scores=[("plan1", plan1_dshare), ("plan2", plan2_dshare)])
+# without comparison scores:
+# score_boxplot(chain_data, "dem_vote_share")
 
 # if you want to edit anything about the default plot, you can simply use plt
 plt.ylabel("Democratic vote share")
 ```
 ### Example of generated plot
 ![boxplot](https://user-images.githubusercontent.com/5581093/87839451-b56ccf00-c84f-11ea-92c1-83581efa29fa.png)
+
+## score_histogram
+
+This function allows users to easily create histogram graphs of a (plan-level) score of interest (e.g., the number of cut edges, the number of seats won by a particular party, etc.) (Unlike the `score_boxplot` function, this function cannot be used on district-level scores.) Similar to `score_boxplot`, you can also pass in "comparison scores" to visualize where a particular value of a score lies in relation to the histogram of values observed during the process of the chain.
+
+> score_histogram(chain_data::ChainScoreData, score_name::String; kwargs...)
+
+| Required Arguments            | Description                                                                            |
+|-------------------------------|----------------------------------------------------------------------------------------|
+| `chain_data` (ChainScoreData) | ChainScoreData object containing scores of partitions at each step of the Markov Chain |
+| `score_name` (String)         | Name of the score of interest (**Must be the name corresponding to a `PlanScore`**)                                         |
+
+| Optional Arguments         | Default Value                             | Description                                                                                                                                                                                                                                                                                                              |
+|----------------------------|-------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `comparison_scores`(Array) | `[]`                                      | A list of Tuples that is passed in if the user would like to compare the score(s) of a particular plan with the GerryChain results on the same graph. The list of tuples should have the structure [(l₁, scores₁), ... , (lᵤ, scoresᵤ)], where lᵢ is a label that will appear on the legend and scoresᵢ a single number. |
+| `bins` (String)            | `10` (matplotlib default)                 | `bins + 1` bin edges are calculated and returned.                                                                                                                                                                                                                                                                        |
+| `range` (Tuple)            | `(x.min(), x.max())` (matplotlib default) | The lower and upper range of the bins.                                                                                                                                                                                                                                                                                   |
+| `rwidth` (Number)          | `nothing`                                 | The relative width of the bars as a fraction of the bin width. If `nothing`, automatically compute the width.                                                                                                                                                                                                            |
+| `density` (Bool)           | `false` (matplotlib default)              | If `true`, the first element of the return tuple will be the counts normalized to form a probability density, i.e., the area (or integral) under the histogram will sum to 1.                                                                                                                                            |
+
+### Usage
+```
+# run chain
+chain_data = recom_chain(...)
+
+# graph results and compare to enacted plan!
+score_histogram(chain_data, "cut_edges", comparison_scores=[ ("enacted", 21) ]) # if the enacted plan has 21 cut edges
+# score_histogram(chain_data, "cut_edges", comparison_scores=[ ("enacted", 21) ], bins=3, rwidth=1) # we also support passing in a few arguments that can be passed into matplotlib
+# score_histogram(chain_data, "cut_edges") # without any comaprison scores
+
+# if user wants to edit anything about the default plot, they can simply use plt
+plt.xlabel("efficiency_gap")
+```
+### Example of generated histogram
+![boxplot](https://user-images.githubusercontent.com/5581093/87839677-cc5ff100-c850-11ea-84a0-af06fb215a38.png)
