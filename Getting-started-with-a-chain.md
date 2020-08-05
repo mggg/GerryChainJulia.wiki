@@ -10,8 +10,8 @@ POPULATION_COL = "TOT_POP"
 ASSIGNMENT_COL = "538GOP_PL"
 
 # Initialize graph and partition
-graph = BaseGraph(SHAPEFILE_PATH, POPULATION_COL , ASSIGNMENT_COL)
-partition = Partition(SHAPEFILE_PATH, graph, POPULATION_COL, ASSIGNMENT_COL)
+graph = BaseGraph(SHAPEFILE_PATH, POPULATION_COL, ASSIGNMENT_COL)
+partition = Partition(graph, ASSIGNMENT_COL)
 
 # Define parameters of chain (number of steps and population constraint)
 pop_constraint = PopulationConstraint(graph, POPULATION_COL, 0.02)
