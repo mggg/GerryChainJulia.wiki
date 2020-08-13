@@ -137,6 +137,12 @@ All Scores have the type `AbstractScore`. There are four categories of scores (n
 | `PlanScore`         | `name` (String),  `score_fn` (Function)                         | A PlanScore takes a user-supplied function that returns some quantity of interest given a Graph and corresponding Partition object. The signature of `score_fn` should be as follows: `score_fn(graph::BaseGraph, partition::Partition)`               |
 | `CompositeScore`    | `name` (String),  `scores` (Array{S, 1} where S<:AbstractScore) | A CompositeScore is just a group of scores that are run in sequence. CompositeScores are especially useful when the score functions depend upon/modify some shared state.                                                                              |
 
+So, when should you use which score? Here's a general breakdown:
+* `DistrictAggregate`: Use this score when you just want to sum an attribute over all nodes in a district. For example, if you wanted to count the number of Black people in each district at every step of the chain, you could use a `DistrictAggregate` score to do so. Running `get_scores_at_step(chain_data, step, "name_of_district_aggregate_score")` would return an `Array` of length `d`, where `d` is the number of districts. 
+* `DistrictScore`: This score works best when you're interested in tracking a statistic for each district for all plans in the chain. For example, you might want to know the [Polsby-Popper score](https://en.wikipedia.org/wiki/Polsby%E2%80%93Popper_test) for each district at every step of the chain. Running `get_scores_at_step(chain_data, step, "name_of_district_score")` would return an `Array` of length `d`, where `d` is the number of districts. 
+* `PlanScore`: This type of score is suited to statistics that are evaluated on an entire plan. For example, the number of districts won by a party for a given plan would be a `PlanScore`. Running `get_scores_at_step(chain_data, step, "name_of_plan_score")` would return a single value, representing the value of the `PlanScore` for the plan at step `step`.
+* `CompositeScore`: This might be the most difficult type of score to wrap one's mind around. `CompositeScore`s are best when you have a series of scores with some shared state or rely on the same computation. They allow you to "group" scores together. For example, we use `CompositeScore`s for elections, since almost all election-related scores rely on vote counts and vote shares. 
+
 ## A little more detail on score functions
 
 Why do we differentiate between the different types of scores? The answer boils down to efficiency. Recall that each plan in the chain (whether it is uses ReCom proposals or Flip proposals) only differs from the previous plan by 2 districts. This means we can save space / eliminate redundant computation by only re-calculating district-level scores on the districts that were changed. However, for plan-level scores, we always have to re-run the score function on the entire partition. 
@@ -151,16 +157,30 @@ Using scores consists of declaring an array of scores, which then get passed int
 
 The process of keeping track of these scores is as follows:
 ```
+function race_gap(graph, nodes, district)
+    diff = 0
+    for node in nodes
+        diff += graph.attributes[node]["purple"]
+        diff -= graph.attributes[node]["pink"]
+    end
+    return diff
+end
+
+function pop_gap(graph, partition)
+    return maximum(partition.dist_populations) - minimum(partition.dist_populations)
+end
+
 scores = [
     DistrictAggregate("presd", "PRES12D"), 
     DistrictAggregate("WHITE_POP"), # by default, if only one argument is passed in, the key and name are the same
-    DistrictScore("racial_gap", race_gap), 
-    PlanScore("num_cut_edges", count_cut_edges)
+    DistrictScore("racial_gap", race_gap), # an example of defining your own custom score
+    PlanScore("num_cut_edges", pop_gap)
 ]
 ...
 chain_data = recom_chain(graph, partition, population_constraint, num_steps, scores)
 ```
 The "history" of all scores at each step of the chain will be stored in `chain_data`. If you want the values of all scores after the first step of the chain (i.e., at the second state of the chain), you can run `get_scores_at_step(chain_data, 1)`. (See documentation for [get_scores_at_step](#get_scores_at_step)).
+
 
 # Election
 
