@@ -7,7 +7,8 @@
 * [Acceptance Functions](#acceptance-functions)
 * [Score](#score)
     * [Types of scores](#score-types)
-    * [Get scores for a particular plan in the chain](#get_scores_at_step)
+    * [Implemented score functions](#implemented-score-functions)
+        * [Number of cut edges](#number-of-cut-edges)
 * [Election](#election)
     * [Election struct](#election-struct)
     * [ElectionTracker](#ElectionTracker)
@@ -18,6 +19,7 @@
         * [mean_median](#mean-median-score)
         * [efficiency_gap](#efficiency-gap)
 * [ChainScoreData](#chainscoredata)
+    * [Get scores for a particular plan in the chain](#get_scores_at_step)
 * [Data visualization](#data-visualization)
     * [Boxplot](#score_boxplot)
     * [Histogram](#score_histogram)
@@ -181,6 +183,20 @@ chain_data = recom_chain(graph, partition, population_constraint, num_steps, sco
 ```
 The "history" of all scores at each step of the chain will be stored in `chain_data`. If you want the values of all scores after the first step of the chain (i.e., at the second state of the chain), you can run `get_scores_at_step(chain_data, 1)`. (See documentation for [get_scores_at_step](#get_scores_at_step)).
 
+## Implemented score functions
+### Number of cut edges
+> num_cut_edges(name::String)::PlanScore
+
+Returns a PlanScore that tracks the number of cut edges for a particular districting plan.
+
+| Required Arguments    | Description                                                                                   |
+|-----------------------|-----------------------------------------------------------------------------------------------|
+| `name` (String)       | name of the score                                                                             |
+
+
+| Return type                | Description                                                                                                                                                                                                                         |
+|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| PlanScore | A PlanScore whose scoring function counts the number of cut edges under a particular plan. |
 
 # Election
 
