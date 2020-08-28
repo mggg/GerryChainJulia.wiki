@@ -44,6 +44,23 @@ If you initialize a `BaseGraph` from a `.json` file, GerryChainJulia expects the
 | `assignment_col` (AbstractString)      | The node attribute key whose accompanying value is the initial assignment of that node (i.e., to a district) |    
 | `adjacency` (AbstractString) | (Only used if the user specifies a filepath to a .shp file.) Should be either "queen" or "rook"; "rook" by default. |
 
+
+The `BaseGraph`, once constructed, has the following properties:
+| Properties                                 | Description                                                                              |
+|--------------------------------------------|------------------------------------------------------------------------------------------|
+| `num_nodes` (Int)                          | Number of nodes in the BaseGraph                                                         |
+| `num_edges` (Int)                          | Number of edges in the BaseGraph                                                         |
+| `num_dists` (Int)                          | Number of districts in the BaseGraph                                                     |
+| `total_pop` (Int)                          | Total Population in the BaseGraph                                                        |
+| `populations` Array{Int, 1}                | An array of populations at the node level, where the i'th index of the array is the population of the i'th node |
+| `adj_matrix` SparseMatrixCSC{Int, Int}     | A sparse adjacency matrix of the graph, where an edge exists between nodes `i` and `j` if `adj_matrix[i,j] != 0`. The value at `adj_matrix[i,j]` is the edge id of the edge that connects nodes `i` and `j`. |
+| `edge_src` Array{Int, 1}                   | An array of length(num_edges) where `edge_src[i]` is the source of the edge `i`. |
+| `edge_dst` Array{Int, 1}                   | An array of length(num_edges) where `edge_dst[i]` is the destination of the edge `i`. |
+| `neighbors` Array{Array{Int64,1},1}        | An array of arrays, where `neighbors[i]` holds a list of all the neighbors of node `i` |
+| `simple_graph` SimpleGraph                 | A SimpleGraph object from the LightGraphs library |
+| `attributes` Array{Dict{String, Any}}      | An array of dictionaries where `attributes[i]` holds the attributes of node `i` |  
+
+
 # Partitions
 A partition is a fancy word for a districting plan. It assigns every node in the graph (e.g. precincts, counties, blocks) with a particular label (e.g., Congressional district). We need an initial partition because it will serve as the "seed" plan for our Markov chain.
 
