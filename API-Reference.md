@@ -89,7 +89,7 @@ end
 | `assignments` Array{Int, 1}                | An array of length(num_nodes) where `assignments[i]` is the assignment of node `i`       |
 | `dist_populations` (Array{Int, 1}          | An array of length(num_districts) where `dist_populations[i]` is the population of district `i` |
 | `cut_edges` Array{Int, 1}                  | An array of length(num_edges) where `cut_edges[i]` is 1 if edge `i` is a cut edge, and 0 otherwise  |
-|`dist_adj` SparseMatrixCSC{Int, Int}        | An adjacency matrix of size length(num_districts) x length(num_districts) where districts `i` and `j` are adjacent if `dist_adj[i, j]` is 1, and 0 otherwise |
+|`dist_adj` SparseMatrixCSC{Int, Int}        | An adjacency matrix of size length(num_districts) x length(num_districts) where districts `i` and `j` are adjacent if `dist_adj[i, j]` is the number of cut-edges between districts `i` and `j`. If the districts are not adjacent, this value is 0 |
 | `dist_nodes` BitSet                        | An array of sets where `dist_nodes[i]` is the set of all district nodes of district `i`   |
 | `parent` Union{Partition, Nothing}         | A field that holds the parent of the Partition. This value is `Nothing` in the first step of the chain when the Partition has no parent |
 
