@@ -7,10 +7,13 @@
 
 ## Setting up the GerryChain environment
 
-1. **Open a Julia REPL.** If you are using Atom as your IDE, open the GerryChainJulia directory in Atom and then start the REPL. Otherwise, go to the GerryChain Julia directory and type `julia` to start the interpreter.
-2. **Type `]` into the REPL and press `Enter`.** Your command line prompt will change from `julia>` to `(@vx.x) pkg>` (where `x.x` is the version of Julia you have installed; e.g., `1.4`). This is the built-in Package Manager `Pkg`, which we will use to enter our environment. 
-3. **Type `activate .` and press `Enter`.** The command line should change to (GerryChain) pkg>.
-4. **Type `instantiate` and press `Enter`.** This should install the dependencies we need for our GerryChain package.
-5. **Hit the backspace key.** The command line prompt should change to `julia>`. We are back to our interpreter, but now we are in the GerryChain environment.
-6. **Type `import GerryChain` and press `Enter`.**
-7. **Type `using Pkg; Pkg.test()` and press Enter.** If all tests pass, we are good to go!
+We highly recommend you use a virtual environment for development in your projects. Virtual Environments can be easily set up using Julia's builtin package manager `Pkg`. 
+1. Type `julia` into your command line to start the julia interpreter.
+2. Type `using Pkg; Pkg.activate("NameOfEnvironment"; shared=true)` . This creates a virtual environment with the name `NameOfEnvironment` (you should pick a snazzier name!).
+3. Type `Pkg.add("GerryChain")`. After the package has been installed you can exit out of the interpreter by typing `exit()`. You have successfully installed `GerryChain` in your virtual environment!
+4. When you run a script or want to use GerryChain through Jupyter notebooks, you will want to start your script/notebook with 
+```
+using Pkg; Pkg.activate("NameOfEnvironment"; shared=true) 
+using GerryChain
+```
+You are all set to go! 
