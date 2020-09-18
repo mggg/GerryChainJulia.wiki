@@ -11,7 +11,8 @@ We highly recommend you use a virtual environment for development in your projec
 1. Type `julia` into your command line to start the julia interpreter.
 2. Type `using Pkg; Pkg.activate("NameOfEnvironment"; shared=true)` . This creates a virtual environment with the name `NameOfEnvironment` (you should pick a snazzier name!).
 3. Type `Pkg.add("GerryChain")`. After the package has been installed you can exit out of the interpreter by typing `exit()`. You have successfully installed `GerryChain` in your virtual environment!
-4. When you run a script or want to use GerryChain through Jupyter notebooks, you will want to start your script/notebook with 
+4. Optional: If you want to code on Jupyter Notebook, also type in `Pkg.add("IJulia")` on the julia console. Next time you do `jupyter notebook`, you will see an option under the `New` tab to start a Julia notebook.
+5. When you run a script or want to use GerryChain through Jupyter notebooks, you will want to start your script/notebook with 
 ```
 using Pkg; Pkg.activate("NameOfEnvironment"; shared=true) 
 using GerryChain
