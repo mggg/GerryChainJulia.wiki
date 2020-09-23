@@ -2,8 +2,7 @@ We'll start by showing a block of code that runs a simple chain, and then we'll 
 # Code
 
 ```
-include("./src/GerryChain.jl")
-using .GerryChain
+using GerryChain
 
 SHAPEFILE_PATH = "./PA_VTD.json"
 POPULATION_COL = "TOT_POP"
