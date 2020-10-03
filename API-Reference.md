@@ -1,6 +1,9 @@
 # Table of Contents
 * [Graphs](#graphs)
 * [Partitions](#partitions)
+* [Constraints](#constraints)
+    * [PopulationConstraint](#populationconstraint)
+    * [ContiguityConstraint](#contiguity-constraint)
 * [Markov chains](#markov_chains)
     * [ReCom chains](#recom_chain)
     * [Flip chains](#flip_chain)
@@ -92,6 +95,21 @@ end
 |`dist_adj` SparseMatrixCSC{Int, Int}        | An adjacency matrix of size length(num_districts) x length(num_districts) where districts `i` and `j` are adjacent if `dist_adj[i, j]` is the number of cut-edges between districts `i` and `j`. If the districts are not adjacent, this value is 0 |
 | `dist_nodes` BitSet                        | An array of sets where `dist_nodes[i]` is the set of all district nodes of district `i`   |
 | `parent` Union{Partition, Nothing}         | A field that holds the parent of the Partition. This value is `Nothing` in the first step of the chain when the Partition has no parent |
+
+# Constraints
+A plan is only valid if it satisfies certain constraints. There are two main constraints that are implemented in `GerryChain` and are common in the definition of districting plans:
+
+## PopulationConstraint
+
+> PopulationConstraint(graph::BaseGraph, partition::Partition, tolerance::Float64)
+
+Defines a `PopulationConstraint` that has a population deviation of at most `tolerance` percent from the ideal population of a district.
+
+## Contiguity Constraint
+
+> ContiguityConstraint()
+
+Defines a `ContiguityConstraint` which enforces that all districts are contiguous.
 
 
 # Markov Chains
