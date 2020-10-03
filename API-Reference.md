@@ -40,8 +40,7 @@ If you initialize a `BaseGraph` from a `.json` file, GerryChainJulia expects the
 | Required Arguments                         | Description                                                                             |
 |--------------------------------------------|-----------------------------------------------------------------------------------------|
 | `filepath` (AbstractString)                | A path to a .json or .shp file which contains the information needed to construct the graph. |                            
-| `pop_col` (AbstractString)                 | The node attribute key whose accompanying value is the population of that node |
-| `assignment_col` (AbstractString)      | The node attribute key whose accompanying value is the initial assignment of that node (i.e., to a district) |    
+| `pop_col` (AbstractString)                 | The node attribute key whose accompanying value is the population of that node |  
 | `adjacency` (AbstractString) | (Only used if the user specifies a filepath to a .shp file.) Should be either "queen" or "rook"; "rook" by default. |
 
 
@@ -50,7 +49,6 @@ The `BaseGraph`, once constructed, has the following properties:
 |--------------------------------------------|------------------------------------------------------------------------------------------|
 | `num_nodes` (Int)                          | Number of nodes in the BaseGraph                                                         |
 | `num_edges` (Int)                          | Number of edges in the BaseGraph                                                         |
-| `num_dists` (Int)                          | Number of districts in the BaseGraph                                                     |
 | `total_pop` (Int)                          | Total Population in the BaseGraph                                                        |
 | `populations` Array{Int, 1}                | An array of populations at the node level, where the i'th index of the array is the population of the i'th node |
 | `adj_matrix` SparseMatrixCSC{Int, Int}     | A sparse adjacency matrix of the graph, where an edge exists between nodes `i` and `j` if `adj_matrix[i,j] != 0`. The value at `adj_matrix[i,j]` is the edge id of the edge that connects nodes `i` and `j`. |
@@ -74,6 +72,7 @@ A partition is a fancy word for a districting plan. It assigns every node in the
 The `Partition`, once constructed, has the following properties:
 
 mutable struct Partition
+    num_dists::Int
     num_cut_edges::Int
     assignments::Array{Int, 1}                  # of length(num_nodes)
     dist_populations::Array{Int, 1}             # of length(num_districts)
@@ -85,6 +84,7 @@ end
 
 | Partition Properties                       | Description                                                                              |
 |--------------------------------------------|------------------------------------------------------------------------------------------|
+| `num_dists` (Int)                          | Number of districts in the Partition                                                     |
 | `num_cut_edges` (Int)                      | Number of cut edges in the Partition                                                     |
 | `assignments` Array{Int, 1}                | An array of length(num_nodes) where `assignments[i]` is the assignment of node `i`       |
 | `dist_populations` (Array{Int, 1}          | An array of length(num_districts) where `dist_populations[i]` is the population of district `i` |
